@@ -7,6 +7,7 @@
 | ID | 时间 | 角色 | 门禁 | CR / T | 做了什么 | 报告 | Commit | AUTH | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 <!-- worklog:rows -->
+| LOG-20261203-155732 | 2026-12-03 15:57:32 +0800 | meta | G4 | CR-008 / T-030 ~ T-033 | 独立复跑 check:roster / check-docs g4 / verify 全绿，GitHub API 确认 CI run 47060468315 completed/success；迁移、排序接口、UI 折叠与不变量均经我复核成立；无 P0/P1，仅 P2 收尾状态文档与 P3 残留 | [meta-2026-12-03-CR-008-学员名单分组排序.md](LosAngelousDocs/reports/meta-2026-12-03-CR-008-学员名单分组排序.md) | 5e39ec7 | - | 通过 |
 | LOG-20261203-154436 | 2026-12-03 15:44:36 +0800 | steward | G4 | CR-008 / T-030~T-033 | 记录 CR-008 远端 push 的 A2 授权与 CI 触发事实 | [steward-2026-12-03-CR-008-push.md](LosAngelousDocs/reports/steward-2026-12-03-CR-008-push.md) | 8bb2413 | AUTH-20261203-002 | 完成 |
 | LOG-20261203-154434 | 2026-12-03 15:44:34 +0800 | steward | G3 | CR-008 / T-030~T-033 | G3 复审通过；A1c AUTH-20261203-001；提交 8bb2413 | [review-2026-12-03-CR-008-学员名单分组排序-复审.md](LosAngelousDocs/reports/review-2026-12-03-CR-008-学员名单分组排序-复审.md) | 8bb2413 | AUTH-20261203-001 | 接受 |
 | LOG-20261203-154308-2 | 2026-12-03 15:43:08 +0800 | steward | G3.5 | CR-008 / T-030~T-033 | G3.5 豁免：学员名单单模块，G3 已覆盖 | - | - | - | 豁免 |
