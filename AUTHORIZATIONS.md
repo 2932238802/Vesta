@@ -38,6 +38,21 @@ escalate_when:
 
 <!-- auth:rows -->
 
+## AUTH-20261203-002
+
+- 时间：2026-12-03 15:44:36 +0800
+- CR/T：CR-008 / T-030~T-033
+- 动作：push origin main（8bb2413 + 后续回填 docs）
+- 级别：A2
+- 策略条款：user-ratified
+- 证据：用户 2026-12-03 选择「推送并触发 CI」
+- 批准：steward
+- 范围：origin/main CR-008 commits
+- 有效期：随 CR-008 结束
+- 撤销：否
+- 幂等键：CR-008:push:A2
+
+
 ## AUTH-20261203-001
 
 - 时间：2026-12-03 15:40:34 +0800
@@ -51,6 +66,7 @@ escalate_when:
 - 有效期：随 CR 结束
 - 撤销：否
 - 幂等键：CR-008:commit:A1c
+- Commit：8bb2413
 
 
 ## AUTH-20261128-004
