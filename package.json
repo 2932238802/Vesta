@@ -1,7 +1,7 @@
 {
   "name": "vesta",
   "private": true,
-  "version": "2.11.0",
+  "version": "2.12.0",
   "type": "module",
   "engines": {
     "node": ">=24.0.0"
@@ -27,7 +27,7 @@
     "check:import-jilin": "tsx server/src/score-lines/school-import.cases.ts",
     "check:crawl": "tsx server/src/score-lines/crawl-reliability.cases.ts",
     "check:audit": "tsx server/src/ai/doc-audit.cases.ts",
-    "check:roster": "tsx server/src/routes/admin/roster-group-id.cases.ts",
+    "check:roster": "tsx server/src/routes/admin/roster-group-id.cases.ts && tsx server/src/routes/admin/roster-groups-order.cases.ts",
     "verify": "npm run check:docs && npm run check:size && npm run check:version && npm run check:deps && npm run check:dates && npm run check:question && npm run check:score && npm run check:scoreline && npm run check:import-jilin && npm run check:crawl && npm run check:audit && npm run check:roster && npm run check:search && npm run typecheck && npm run build",
     "start": "npm --workspace server run start",
     "update": "bash update.sh",

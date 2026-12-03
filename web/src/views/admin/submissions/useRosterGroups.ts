@@ -149,6 +149,21 @@ export function useRosterGroups(state: RosterState) {
     await removeRows(rowsByIds([...state.selected.value]))
   }
 
+  /** 保存上下移后的完整顺序；成功后重载让分组栏同步，失败保持原顺序并提示。 */
+  async function reorderGroups(ids: string[]): Promise<boolean> {
+    groupSaving.value = true
+    try {
+      await api.reorderRosterGroups(ids)
+      await state.load()
+      return true
+    } catch (err) {
+      state.flash(errorText(err, '调整分组顺序失败'))
+      return false
+    } finally {
+      groupSaving.value = false
+    }
+  }
+
   async function deleteGroup(group: AdminRosterGroup) {
     const ok = await confirmAction({
       title: '删除分组',
@@ -190,6 +205,7 @@ export function useRosterGroups(state: RosterState) {
     assignSelected,
     removeSelectedFromCurrentGroup,
     removeFromCurrentGroup: removeRows,
+    reorderGroups,
     deleteGroup
   }
 }

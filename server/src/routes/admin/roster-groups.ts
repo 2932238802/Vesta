@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { noStore } from '../../auth'
-import { db, newId, now } from '../../db'
+import { db, now } from '../../db'
+import { applyRosterGroupOrder, insertRosterGroup } from '../../db/roster-groups'
 import { log } from '../../log'
 import { clampString } from '../../util'
 
@@ -67,25 +68,43 @@ rosterGroupsRouter.post('/roster/groups', (req, res) => {
     return
   }
 
-  const id = newId('grp')
-  const createdAt = now()
   const hasDefault = db
     .prepare('SELECT 1 FROM roster_groups WHERE deleted_at IS NULL AND is_default = 1 LIMIT 1')
     .get()
-  const isDefault = hasDefault ? 0 : 1
-  db.prepare(
-    `INSERT INTO roster_groups (id, name, created_at, deleted_at, is_default)
-     VALUES (?, ?, ?, NULL, ?)`
-  ).run(id, name, createdAt, isDefault)
+  const isDefault = !hasDefault
+  const group = insertRosterGroup(name, isDefault)
 
   log.info('roster.group_created', {
     reqId: res.locals.reqId,
-    groupId: id,
+    groupId: group.id,
     admin: res.locals.admin
   })
   res.json({
-    group: { id, name, count: 0, totalCount: 0, default: Boolean(isDefault) }
+    group: {
+      id: group.id,
+      name: group.name,
+      count: 0,
+      totalCount: 0,
+      default: Boolean(isDefault),
+      sortOrder: group.sortOrder
+    }
   })
+})
+
+/** 保存分组顺序：body {ids} 必须恰好覆盖当前有效非默认组，事务写入 0..n-1。 */
+rosterGroupsRouter.put('/roster/groups/order', (req, res) => {
+  noStore(res)
+  const result = applyRosterGroupOrder(req.body?.ids)
+  if (!result.ok) {
+    res.status(result.status).json({ error: result.error })
+    return
+  }
+  log.info('roster.group_order_updated', {
+    reqId: res.locals.reqId,
+    count: Array.isArray(req.body?.ids) ? req.body.ids.length : 0,
+    admin: res.locals.admin
+  })
+  res.json({ ok: true })
 })
 
 rosterGroupsRouter.delete('/roster/groups/:groupId', (req, res) => {

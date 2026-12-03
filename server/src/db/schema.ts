@@ -40,7 +40,9 @@ export function initSchema(): void {
     name TEXT NOT NULL,
     created_at TEXT NOT NULL,
     deleted_at TEXT,
-    is_default INTEGER NOT NULL DEFAULT 0
+    is_default INTEGER NOT NULL DEFAULT 0,
+    -- 用户分组排序：越小越靠左；默认组隐藏且不参与用户调序。
+    sort_order INTEGER NOT NULL DEFAULT 0
   );
 
   CREATE TABLE IF NOT EXISTS roster_group_members (

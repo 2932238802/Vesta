@@ -184,6 +184,14 @@ export const adminApi = {
       auth: true
     })
   },
+  /** 保存完整的分组顺序；ids 必须恰好覆盖当前有效非默认组。 */
+  reorderRosterGroups(ids: string[]) {
+    return request<{ ok: true }>('/api/admin/roster/groups/order', {
+      method: 'PUT',
+      body: { ids },
+      auth: true
+    })
+  },
   deleteRosterGroup(groupId: string) {
     return request<{ ok: true; archived: number }>(`/api/admin/roster/groups/${groupId}`, {
       method: 'DELETE',

@@ -38,6 +38,21 @@ escalate_when:
 
 <!-- auth:rows -->
 
+## AUTH-20261203-001
+
+- 时间：2026-12-03 15:40:34 +0800
+- CR/T：CR-008 / T-030 ~ T-033（G3 返工复审）
+- 动作：commit CR-008 工作区（T-030 ~ T-033 + v2.12 文档），不含 push / 部署
+- 级别：A1c
+- 策略条款：G3 复审通过；Review 批准当前分支 commit（A1c），不构成自证
+- 证据：本复审报告 + npm run verify EXIT=0（独立复跑）+ npm run check:roster EXIT=0 + check-docs --gate g3 0 ERROR + 1280×720/390×844 headless 命中测试（菜单在滚动容器外、elementFromPoint 命中菜单项）
+- 批准：review-agent
+- 范围：CR-008 工作区当前变更（server/src/db/roster-groups.ts、server/src/routes/admin/roster-groups-order.cases.ts、web/src 分组栏/弹窗/API、LosAngelousDocs/*、PROJECT_BRAIN.md、WORKLOG.md、package.json/lock 仅版本 2.11.0→2.12.0；不含 data/、.env、zxg/、_vesta-backups）
+- 有效期：随 CR 结束
+- 撤销：否
+- 幂等键：CR-008:commit:A1c
+
+
 ## AUTH-20261128-004
 
 - 时间：2026-11-28 12:48:54 +0800

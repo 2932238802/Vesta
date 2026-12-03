@@ -197,6 +197,8 @@ export interface AdminRosterGroup extends AdminRosterGroupRef {
   count: number
   totalCount: number
   default: boolean
+  /** 用户调序后的显示顺序；默认组也带值但不参与调序。 */
+  sortOrder: number
 }
 
 export interface AdminRosterResponse {

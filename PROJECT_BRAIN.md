@@ -1,7 +1,7 @@
 # Vesta — 项目大脑
 
 > 所有 Agent 开工第 0 步读本文件；只读与任务相关的模块卡，不要通读全仓库。
-> 状态：L2（2026-11-26 初始化；2026-11-28 v2.11 `npm run verify` EXIT=0）
+> 状态：L2（2026-11-26 初始化；2026-12-03 v2.12 `npm run verify` EXIT=0）
 > 维护：稳定事实由 Doc 更新；增量由 Steward 在 G2.5 合并；代码级细节不写进来。
 
 ## 1. 一分钟地图
@@ -70,7 +70,7 @@
 
 | 改动 | 命令 | 最后验证 |
 |---|---|---|
-| 默认 / 交付前 | `npm run verify`（docs+size+version+deps+dates+question+score+scoreline+import-jilin+crawl+audit+roster+search+typecheck+build） | 2026-11-28（EXIT=0） |
+| 默认 / 交付前 | `npm run verify`（docs+size+version+deps+dates+question+score+scoreline+import-jilin+crawl+audit+roster+search+typecheck+build） | 2026-12-03（EXIT=0） |
 | 后端 | `npm run typecheck` | 2026-11-26 |
 | 前端 | `npm run typecheck && npm run build` | 2026-11-26 |
 | 问卷 / 跳题 | `npm run check:question` | 2026-11-26 |
@@ -92,6 +92,7 @@
 | AI 报告审计 | 数字 / 重复 / 跨模块矛盾；清洗过度会删正文 | 改动 `server/src/ai/doc-audit.ts`、prompt | 先反馈重写一次，仍不通过记 `ai_meta.audit.issues` 后放行 |
 | 咨询树导入 | 覆盖用户已导入路线 | 运行 `scripts/import-consult-docx.mjs --write` | 必须先 `--list` 预览；只替换同名树；先备份 |
 | 分数线抓取 | 站点结构差异、误把导航页当数据、维度误标；低置信度覆盖旧 approved；重启残留 `running` 阻塞调度；单源吃满预算；瞬时网络失败；整轮预算用尽误标后续来源；快照清理留孤儿；重定向到内网（SSRF）；超大响应拖垮内存；403/WAF 误报网络；多表重复科目撞指标唯一键 | 改动 `score-lines/parsers/*`、`crawl.ts`、`crawl-fetch.ts`、`crawl-recovery.ts`、`crawl-scheduler.ts`、自动收录判定 | 用 `check:score` / `check:scoreline` / `check:crawl`；启动自愈 + 单源 10 页 + deadline 每页 + 退避重试；预算用尽不写未尝试来源；prune 分批删文件+行；解析失败标 `failed` + 失败码；重定向逐跳校验（≤5 跳，私网含 IPv4-mapped / NAT64、循环 / 超跳拒绝）+ 10MB 流式中止；401/403 → `blocked` 不重试；跨表指标去重保留第一条并落 note / 日志；低置信度新内容不覆盖旧 approved |
+| 名单分组排序 | 迁移回填覆盖用户顺序 / 新组与默认组冲突 / 调序误改成员与归档 / 下拉菜单被 `overflow-x:auto` 裁剪 | 改 `db/roster-groups.ts`、`routes/admin/roster*.ts`、`RosterGroupBar/Dialog` | 只在 `sort_order` 列新加时按 `created_at DESC, id` 回填且与加列同事务；新用户组取 `min-1`；调序只写 `sort_order` 且必须完整列表；弹层必须放在滚动容器外（外层 `position:relative`）；用 `check:roster` + 桌面 / 390 Playwright 验证 |
 | 大文件 | >600 行加功能风险；>800 行禁止加功能 | `npm run check:size` | 先纯拆分，再加功能；基线只下调 |
 | 部署 | 构建中断清空 `web/dist`；本地 reset 被 L1 覆盖 | 改 `update.sh` / workflow | 构建到临时目录再原子替换；回滚用远端 `git revert` 后 `update.sh` |
 | 隐私 | `zxg/` 下 126 份真实咨询稿曾随 Git 分发（6.7 MB） | 2026-11-26 v2.05 已取消追踪并删除工作区文件 | 备份在 `_vesta-backups/zxg-20261126-1815`；Git 历史仍含旧副本，彻底清除需重写历史 + force push（需用户单独授权）；`.gitignore` 已拦截 `/zxg/` |
@@ -108,7 +109,7 @@
 | 抓取可靠性（自愈 / 页数 / deadline / 重试 / CLI） | `server/src/score-lines/crawl-reliability.cases.ts` | `npm run check:crawl` |
 | AI 报告审计 / 清洗 | `server/src/ai/doc-audit.cases.ts` | `npm run check:audit` |
 | 博查检索判定 | `server/src/ai/doc-search.cases.ts` | `npm run check:search` |
-| 名单分组 | `server/src/routes/admin/roster-group-id.cases.ts` | `npm run check:roster` |
+| 名单分组 | `server/src/routes/admin/roster-group-id.cases.ts`、`server/src/routes/admin/roster-groups-order.cases.ts` | `npm run check:roster` |
 | 文档 / 规模 / 版本 / 依赖 | `scripts/check-*.mjs` | `npm run check:docs` / `check:size` / `check:version` / `check:deps` |
 | 页面与接口 | 无自动化测试框架 | playwright MCP 手工走查 + 临时 `DATA_DIR` |
 
@@ -130,6 +131,7 @@
 
 | 日期 | CR/T | 改了什么 | 影响模块 | 报告 |
 |---|---|---|---|---|
+| 2026-12-03 | CR-008 | 学员名单分组显式 `sort_order`（旧库按新→旧回填、新组最左）、管理弹窗 ↑/↓ 即时保存、分组栏前 3 + 「更多 N」折叠；G3 返工修复桌面下拉被 overflow 裁剪；版本 v2.12 | 名单 / 分组 / 前端 | `LosAngelousDocs/reports/dev-2026-12-03-CR-008-学员名单分组排序-返工.md`（G2 返工） |
 | 2026-11-28 | CR-007 | 抓取安全与解析去重：重定向逐跳校验（≤5 跳 + 私网含 IPv4-mapped/NAT64 拒绝 + 循环/超跳/HTTPS→HTTP）、10MB 流式限长、401/403 → `blocked` 不重试、多表指标去重 + `duplicate_table_metric` 落 note/日志；G3 返工补强地址变体与 issue 可追溯；版本 v2.11 | 分数线 / 解析器 / 共享失败码 | `LosAngelousDocs/reports/dev-2026-11-28-CR-007-抓取安全与解析去重-返工.md`（G2 返工） |
 | 2026-11-28 | CR-006 | 抓取启动自愈（running→failed/stale + queued 续跑）、单源 10 页、多源预算不误标、deadline 每页且约束重试、网络/429/5xx 退避重试、快照分批清理、只读状态 CLI；版本 v2.10 | 分数线 / 运维脚本 | `LosAngelousDocs/reports/meta-2026-11-28-CR-006-抓取调度可靠性.md`（G4 通过，`d0cff71`） |
 | 2026-11-27 | CR-005 | 分数线前端只留查询（删副标题 + 三按钮 / 覆盖看板）；后端手动 crawl/sources/coverage 接口下线（404）；新增吉林两校服务器导入脚本（dry-run / `--write` / 备份 / 幂等），版本 v2.09 | 分数线 / 前端 / 运维脚本 | `LosAngelousDocs/reports/meta-2026-11-27-CR-005-前端去人工抓取.md`（G4 通过，`6ae6f9a`） |

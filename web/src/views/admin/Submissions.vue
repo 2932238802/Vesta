@@ -105,6 +105,7 @@
       @create-and-join="createGroupAndJoin"
       @join="assignSelected"
       @delete="deleteGroup"
+      @reorder="reorderGroups"
     />
 
     <Transition name="toast">
@@ -197,6 +198,7 @@ const {
   createGroupAndJoin,
   assignSelected,
   removeSelectedFromCurrentGroup,
+  reorderGroups,
   deleteGroup
 } = groupActions
 

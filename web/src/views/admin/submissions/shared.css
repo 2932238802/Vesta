@@ -245,11 +245,14 @@
 }
 
 /* ---------- 分组栏 ---------- */
+.submissions-page .group-bar-wrap {
+  position: relative;
+  margin-bottom: 10px;
+}
 .submissions-page .group-bar {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-bottom: 10px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -305,6 +308,54 @@
 }
 .submissions-page .group-action:hover {
   color: var(--accent);
+}
+.submissions-page .group-more {
+  flex: 0 0 auto;
+}
+.submissions-page .group-more-btn[aria-expanded='true'] {
+  color: var(--accent);
+}
+.submissions-page .group-more-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 150px;
+  max-width: min(260px, calc(100vw - 32px));
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+.submissions-page .group-more-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.submissions-page .group-more-item:hover,
+.submissions-page .group-more-item:focus-visible {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.submissions-page .group-more-item b {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-3);
 }
 
 /* 姓名单元格里的分组 chip：不用按钮样式，避免和行点击冲突。 */
@@ -431,6 +482,29 @@
 .group-row .quiet {
   margin-left: auto;
 }
+.group-row .group-order {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 2px;
+}
+.group-row .order-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink-2);
+  line-height: 1;
+  cursor: pointer;
+}
+.group-row .order-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.group-row .order-btn:not(:disabled):hover {
+  border-color: var(--ink-3);
+}
 .group-row .danger-btn {
   color: var(--danger);
   border-color: color-mix(in srgb, var(--danger) 35%, transparent);
@@ -440,6 +514,12 @@
   .submissions-page .group-bar {
     flex-wrap: wrap;
     overflow-x: visible;
+  }
+  /* 窄屏下拉以分组栏容器为基准，避免贴边时横向溢出。 */
+  .submissions-page .group-more-menu {
+    left: 0;
+    right: 0;
+    max-width: none;
   }
   .submissions-page .group-bar-spacer {
     display: none;

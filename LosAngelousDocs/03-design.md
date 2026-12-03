@@ -84,3 +84,12 @@
 - **多表去重**：`html-table@1` 跨表按 `subjectCode|isMinimum|minimumType` 去重；重复保留第一条并记 `duplicate_table_metric`，避免指标唯一键异常；不同值不静默覆盖。成功抓取时 issues 合并进 `crawl_documents.note`（截断 500 字符）并写 `scoreline.parse_issue` 结构化日志（runId / sourceId / url / issue），不改变 run 成功 / 失败判定。
 - **返回字段**：`fetchResource` 在 `content` / `contentType` / `httpStatus` 之外新增 `finalUrl`（最后一跳实际地址）；`crawl_documents.url` 记实际拿到正文的最终地址，失败路径仍记入口 URL。
 - **残留（本轮不做）**：DNS rebinding 未处理；6to4/Teredo/IPv4-translated 等冷门封装未覆盖；测试放行模式下仍允许 HTTPS→HTTP；压缩响应 Content-Length 依服务端而定，流式上限以实际字节为准。
+
+## 学员名单分组排序与折叠（CR-008，v2.12）
+
+- **数据**：`roster_groups` 新增 `sort_order INTEGER NOT NULL DEFAULT 0`；旧库启动时若新加列，按 `created_at DESC, id` 回填（新→旧）；默认组继续隐藏，不参与用户调序。
+- **新建**：新组 `sort_order = min(active non-default groups)-1`，出现在最左；无自建组时取 0。
+- **读**：`/roster` 与成员分组标签统一 `is_default DESC, sort_order ASC, created_at DESC, name ASC`。
+- **调序**：`PUT /roster/groups/order` body `{ids}` 必须恰好覆盖当前有效非默认组；缺失/多余/重复/含默认组/不存在 → 400/409；事务更新 0..n-1；幂等；不改成员/归档。
+- **UI**：管理弹窗每组 ↑/↓（首尾禁用、点击即保存、失败保持原顺序）；分组栏「全部」+ 前 3 个组，>3 显示「更多 N」下拉；当前选中组若在“更多”里保留可见；点击外部/Esc 关闭；≤3 无「更多」。
+- **边界**：390px 不横向溢出；键盘可达；折叠状态不持久化。

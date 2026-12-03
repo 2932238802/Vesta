@@ -119,3 +119,12 @@
 - 可逆性：代码与常量级改动，可整体回滚。已知残留：DNS rebinding（域名解析后才指向内网）本轮未处理；HTTPS→HTTP 降级在测试放行模式下仍允许。
 - 复核补强（2026-11-28 G3 返工）：`isPrivateHostname` 改用 `node:net.isIP` + 规范化解码，补齐 IPv4-mapped IPv6（`::ffff:0:0/96`）、IPv4-compatible（`::/96`）、`0.0.0.0` / `::` / `fc00::/7` / `fe80::/10` / 组播与 NAT64（`64:ff9b::/96`、`64:ff9b:1::/48`）；多表重复 issue 写入 `crawl_documents.note` 与 `scoreline.parse_issue` 日志；`crawl_documents.http_status` 记真实 401/403，`url` 记最终跳转地址。
 - 已知限制：压缩响应下 `Content-Length` 是压缩前 / 后大小依服务端而定，流式上限以实际收到的字节为准。
+
+### D-011 学员名单分组显式排序与折叠
+
+- 日期：2026-12-03（产品版本 v2.12）
+- 背景：分组依赖 created_at 排序，无调序入口；组多时分组栏拥挤。
+- 选项：A. `sort_order` + 管理弹窗上下移 + 前 3/更多下拉（用户选择）；B. 只修排序；C. 只折叠；D. 拖拽排序。
+- 结论：选 A。默认新→旧；新建组最左；管理弹窗 ↑/↓ 立即保存；分组栏前 3 + 「更多 N」下拉，选中组在更多里时保留可见。
+- 影响：`roster_groups` 新增列、名单接口排序、`PUT /roster/groups/order`、分组栏/管理弹窗；成员/归档/默认组规则不变。
+- 可逆性：代码可回滚；`sort_order` 列保留不影响旧代码（旧代码忽略列）。

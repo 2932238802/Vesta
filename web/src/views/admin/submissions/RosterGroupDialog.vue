@@ -21,7 +21,29 @@
         </button>
       </div>
       <ul v-if="groups.length > 0" class="group-list">
-        <li v-for="group in groups" :key="group.id" class="group-row">
+        <li v-for="(group, index) in groups" :key="group.id" class="group-row">
+          <span class="group-order">
+            <button
+              class="order-btn"
+              type="button"
+              :disabled="saving || index === 0"
+              :aria-label="`上移「${group.name}」`"
+              title="上移"
+              @click="move(index, -1)"
+            >
+              ↑
+            </button>
+            <button
+              class="order-btn"
+              type="button"
+              :disabled="saving || index === groups.length - 1"
+              :aria-label="`下移「${group.name}」`"
+              title="下移"
+              @click="move(index, 1)"
+            >
+              ↓
+            </button>
+          </span>
           <span class="group-name">{{ group.name }}</span>
           <span class="quiet small">{{ group.totalCount }} 人</span>
           <button
@@ -111,6 +133,7 @@ const emit = defineEmits<{
   (event: 'create-and-join', name: string): void
   (event: 'join', groupId: string): void
   (event: 'delete', group: AdminRosterGroup): void
+  (event: 'reorder', ids: string[]): void
 }>()
 
 const name = ref('')
@@ -138,5 +161,16 @@ function submitCreateAndJoin() {
 function submitJoin() {
   if (!picked.value || props.saving) return
   emit('join', picked.value)
+}
+
+/** 上移 / 下移只发送新的完整顺序；保存失败时父组件不改变原顺序。 */
+function move(index: number, delta: number) {
+  if (props.saving) return
+  const target = index + delta
+  if (target < 0 || target >= props.groups.length) return
+  const ids = props.groups.map((group) => group.id)
+  const [moved] = ids.splice(index, 1)
+  ids.splice(target, 0, moved)
+  emit('reorder', ids)
 }
 </script>

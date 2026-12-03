@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { noStore } from '../../auth'
 import { db, normalizeReportMode } from '../../db'
+import { rosterGroupOrderSql } from '../../db/roster-groups'
 import { log } from '../../log'
 import { clampString, parseJson } from '../../util'
 import { selectRosterGroupId } from './roster-group-id'
@@ -56,11 +57,11 @@ rosterRouter.get('/roster', (req, res) => {
 
   const groupRows = db
     .prepare(
-      `SELECT id, name, is_default FROM roster_groups
+      `SELECT id, name, is_default, sort_order FROM roster_groups
        WHERE deleted_at IS NULL
-       ORDER BY is_default DESC, created_at ASC, name ASC`
+       ORDER BY ${rosterGroupOrderSql()}`
     )
-    .all() as { id: string; name: string; is_default: number }[]
+    .all() as { id: string; name: string; is_default: number; sort_order: number }[]
   // 默认组在界面隐藏：旧链接即使带默认组 id，也按“全部”处理，避免隐形过滤。
   const groupId = selectRosterGroupId(groupRows, requestedGroupId)
 
@@ -75,7 +76,7 @@ rosterRouter.get('/roster', (req, res) => {
          FROM roster_group_members m
          JOIN roster_groups g ON g.id = m.group_id
          WHERE g.deleted_at IS NULL AND m.invite_id IN (${chunk.map(() => '?').join(',')})
-         ORDER BY g.is_default DESC, g.created_at ASC, g.name ASC`
+         ORDER BY ${rosterGroupOrderSql('g.')}`
       )
       .all(...chunk) as { invite_id: string; id: string; name: string }[]
     for (const member of members) {
@@ -148,7 +149,8 @@ rosterRouter.get('/roster', (req, res) => {
     name: group.name,
     count: groupCounts.get(group.id) ?? 0,
     totalCount: totalCounts.get(group.id) ?? 0,
-    default: Boolean(group.is_default)
+    default: Boolean(group.is_default),
+    sortOrder: group.sort_order
   }))
 
   const toRow = ({ row, stage }: { row: RosterRow; stage: RosterStage }) => ({
